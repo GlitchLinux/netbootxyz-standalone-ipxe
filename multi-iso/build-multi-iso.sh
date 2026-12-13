@@ -120,6 +120,7 @@ cp "$IPXE_SRC/src/bin-x86_64-efi/ipxe.efi" "$OUT/$NAME.efi"
 ########## 5. hybrid ISO (same layout as iso/<Distro>-ipxe.iso) ##########
 ISO=$WORK/iso
 mkdir -p "$ISO/boot" "$ISO/isolinux"
+cp "$HERE/boot.ipxe" "$ISO/autoexec.ipxe"
 cp "$OUT/$NAME.krn" "$ISO/boot/ipxe.krn"
 cp "$ISOLINUX_BIN" "$LDLINUX" "$ISO/isolinux/"
 printf 'DEFAULT ipxe\nTIMEOUT 10\nPROMPT 0\n\nLABEL ipxe\n  KERNEL /boot/ipxe.krn\n' > "$ISO/isolinux/isolinux.cfg"
