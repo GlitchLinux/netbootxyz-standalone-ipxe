@@ -10,6 +10,9 @@
 #   env GLITCH=0             public build: drop the glitchlinux.wtf/ipxe entries
 #                            (boot.ipxe #GLITCH-BEGIN..#GLITCH-END blocks)
 #   env NAME=Multi-ipxe      output basename (<NAME>.iso/.krn/.efi)
+#   env EFI_IMG=path|none    UEFI boot image template (default ./efi.img, rEFInd);
+#                            none = plain FAT with iPXE as BOOTX64.EFI
+#   env EFI_REPACK=1         force repacking the template (test)
 #
 # output: <NAME>.iso (hybrid BIOS+UEFI, isolinux + size-optimized efi.img)
 #         <NAME>.krn (BIOS, bzImage - linux16 / syslinux KERNEL)
@@ -26,7 +29,7 @@ RES=${RES:-1024x768}
 NAME=${NAME:-Multi-ipxe}
 GLITCH=${GLITCH:-1}
 
-for t in git make gcc xorriso mkfs.fat mmd mcopy convert sha256sum; do
+for t in git make gcc xorriso mkfs.fat mmd mcopy mdel mdeltree mtype minfo convert sha256sum; do
     command -v "$t" >/dev/null || { echo "missing tool: $t" >&2; exit 1; }
 done
 ISOLINUX_BIN=/usr/lib/ISOLINUX/isolinux.bin
@@ -116,11 +119,43 @@ cp "$OUT/$NAME.krn" "$ISO/boot/ipxe.krn"
 cp "$ISOLINUX_BIN" "$LDLINUX" "$ISO/isolinux/"
 printf 'DEFAULT ipxe\nTIMEOUT 10\nPROMPT 0\n\nLABEL ipxe\n  KERNEL /boot/ipxe.krn\n' > "$ISO/isolinux/isolinux.cfg"
 
-# size-optimized efi.img: BOOTX64.EFI + ~160 KiB FAT overhead/headroom
-kb=$(( ( $(stat -c%s "$OUT/$NAME.efi") + 1023 ) / 1024 + 160 ))
-mkfs.fat -C -n EFI "$ISO/efi.img" "$kb" >/dev/null
-mmd -i "$ISO/efi.img" ::/EFI ::/EFI/BOOT
-mcopy -i "$ISO/efi.img" "$OUT/$NAME.efi" ::/EFI/BOOT/BOOTX64.EFI
+# efi.img: rEFInd template (multi-iso/efi.img, better gfx/VM compatibility than
+# booting iPXE directly). The iPXE EFI goes in as /EFI/BOOT/iPXE-MultiBoot.efi
+# (refind.conf menuentry "iPXE-MultiBoot"). If the template is too full for the
+# new binary it is repacked into a bigger FAT12 image with the same contents.
+# EFI_IMG=none -> plain size-optimized efi.img with iPXE as BOOTX64.EFI.
+EFI_TPL=${EFI_IMG:-$HERE/efi.img}
+EFI_DST=::/EFI/BOOT/iPXE-MultiBoot.efi
+if [ "$EFI_TPL" != none ] && [ -f "$EFI_TPL" ]; then
+    cp "$EFI_TPL" "$ISO/efi.img"
+    for t in $(mdir -b -i "$ISO/efi.img" ::/ 2>/dev/null | grep -i '/\.Trash-' || true); do
+        mdeltree -i "$ISO/efi.img" "$t"                    # desktop trash folders
+    done
+    mdel -i "$ISO/efi.img" "$EFI_DST" 2>/dev/null || true
+    if [ "${EFI_REPACK:-0}" = 1 ] || ! mcopy -i "$ISO/efi.img" "$OUT/$NAME.efi" "$EFI_DST" 2>/dev/null; then
+        echo "efi.img template full - repacking into a bigger image"
+        T=$WORK/efitpl
+        rm -rf "$T"; mkdir -p "$T"
+        mcopy -s -n -i "$ISO/efi.img" '::*' "$T/"
+        mkdir -p "$T/EFI/BOOT"
+        cp "$OUT/$NAME.efi" "$T/EFI/BOOT/iPXE-MultiBoot.efi"
+        label=$(minfo -i "$EFI_TPL" :: 2>/dev/null | sed -n 's/^ *label=\(.*\)$/\1/p' | xargs)
+        kb=$(( $(du -sk "$T" | cut -f1) + 256 ))
+        rm -f "$ISO/efi.img"
+        mkfs.fat -C -n "${label:-IPXE}" "$ISO/efi.img" "$kb" >/dev/null
+        mcopy -s -i "$ISO/efi.img" "$T"/* ::/
+    fi
+    mdir -i "$ISO/efi.img" "$EFI_DST" >/dev/null || { echo "ERROR: $EFI_DST missing in efi.img" >&2; exit 1; }
+    mtype -i "$ISO/efi.img" ::/EFI/BOOT/refind.conf | tr '\r' '\n' | grep -q 'iPXE-MultiBoot.efi' \
+        || echo "WARNING: refind.conf has no entry for iPXE-MultiBoot.efi"
+    echo "efi.img: rEFInd template + iPXE-MultiBoot.efi ($(du -h "$ISO/efi.img" | cut -f1))"
+else
+    # size-optimized efi.img: BOOTX64.EFI + ~160 KiB FAT overhead/headroom
+    kb=$(( ( $(stat -c%s "$OUT/$NAME.efi") + 1023 ) / 1024 + 160 ))
+    mkfs.fat -C -n EFI "$ISO/efi.img" "$kb" >/dev/null
+    mmd -i "$ISO/efi.img" ::/EFI ::/EFI/BOOT
+    mcopy -i "$ISO/efi.img" "$OUT/$NAME.efi" ::/EFI/BOOT/BOOTX64.EFI
+fi
 
 xorriso -as mkisofs -quiet -V MULTI_IPXE -J -R \
     -isohybrid-mbr /usr/lib/ISOLINUX/isohdpfx.bin \
