@@ -23,6 +23,7 @@ BASE = (sys.argv[2] if len(sys.argv) > 2 else "https://boot.netboot.xyz/").rstri
 UA = {"User-Agent": "netbootxyz-standalone-ipxe-scraper/1.0"}
 
 ITEM_RE = re.compile(r"\bitem\s+(?:--key\s+\S+\s+)?([A-Za-z0-9_.-]+)\s")
+LABEL_RE = re.compile(r"^\s*:([A-Za-z0-9_.-]+)\s*$", re.M)
 CHAIN_RE = re.compile(r"\bchain\s+(?:--\S+\s+)*([A-Za-z0-9_.-]+)\.ipxe\b")
 
 
@@ -53,8 +54,10 @@ while queue:
         continue
     text = data.decode("utf-8", "replace")
     if name.endswith(".ipxe"):
-        if "${menu}.ipxe" in text:      # dispatcher menu: item ids are file names
-            queue += [f"{i}.ipxe" for i in ITEM_RE.findall(text)]
+        if "${menu}.ipxe" in text:      # dispatcher menu: item ids are file names,
+            labels = set(LABEL_RE.findall(text))   # except ids handled by a local label
+            queue += [f"{i}.ipxe" for i in ITEM_RE.findall(text)
+                      if not i.startswith("-") and i not in labels]
         queue += [f"{c}.ipxe" for c in CHAIN_RE.findall(text)]
     old = open(path, "rb").read() if os.path.exists(path) else None
     if old == data:

@@ -33,7 +33,9 @@ DATE=$(date +%m-%d)
 PUB=iPXE-MultiBoot-$DATE
 FULL=Glitch-iPXE-MultiBoot-$DATE
 
-log() { printf '\n==== %s\n' "$*"; }
+STEP=start
+log() { STEP=$*; printf '\n==== %s\n' "$*"; }
+trap 'echo; echo "==== FAILED during: $STEP (line $LINENO) - see the error above" >&2' ERR
 die() { echo "ERROR: $*" >&2; exit 1; }
 
 ########## 1. fresh clone ##########

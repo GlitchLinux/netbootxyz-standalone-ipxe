@@ -29,9 +29,14 @@ RES=${RES:-1024x768}
 NAME=${NAME:-Multi-ipxe}
 GLITCH=${GLITCH:-1}
 
+trap 'echo "FAILED: build-multi-iso.sh line $LINENO (exit $?)" >&2' ERR
+DEPS_HINT="sudo apt-get update && sudo apt-get install -y git make gcc xorriso mtools dosfstools imagemagick isolinux syslinux-common liblzma-dev"
+missing=""
 for t in git make gcc xorriso mkfs.fat mmd mcopy mdel mdeltree mtype minfo convert sha256sum; do
-    command -v "$t" >/dev/null || { echo "missing tool: $t" >&2; exit 1; }
+    command -v "$t" >/dev/null || missing="$missing $t"
 done
+echo '#include <lzma.h>' | gcc -E - >/dev/null 2>&1 || missing="$missing lzma.h(liblzma-dev)"
+[ -z "$missing" ] || { echo "missing build dependencies:$missing" >&2; echo "install: $DEPS_HINT" >&2; exit 1; }
 ISOLINUX_BIN=/usr/lib/ISOLINUX/isolinux.bin
 LDLINUX=/usr/lib/syslinux/modules/bios/ldlinux.c32
 [ -f "$ISOLINUX_BIN" ] && [ -f "$LDLINUX" ] || { echo "install isolinux + syslinux-common" >&2; exit 1; }
