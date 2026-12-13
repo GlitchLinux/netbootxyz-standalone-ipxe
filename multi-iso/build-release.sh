@@ -40,9 +40,13 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 log "clone $REPO_URL -> $WORK/repo"
 rm -rf "$WORK"
 mkdir -p "$WORK"
-git clone -q --depth 1 "$REPO_URL" "$WORK/repo"
+# sparse + blob-less: only the build inputs, not iso/ efi/ krn/ multiboot/ refind/
+git clone -q --depth 1 --filter=blob:none --no-checkout "$REPO_URL" "$WORK/repo"
 R=$WORK/repo
 cd "$R"
+git sparse-checkout set --no-cone /ipxe/ /standalone/ /tools/ /multi-iso/ \
+    /README.md /LICENSE /NOTICE /.gitignore
+git checkout -q
 
 ########## 2. latest iPXE ##########
 if [ -d "$IPXE_SRC/.git" ]; then
