@@ -18,7 +18,7 @@ set space ${space:string}
 set cls:hex 1b:5b:4a
 set cls ${cls:string}
 isset ${mb_repo} || set mb_repo https://raw.githubusercontent.com/GlitchLinux/netbootxyz-standalone-ipxe/main/standalone
-set mb_title gLiTcH iPXE Multi
+set mb_title Glitch iPXE Multi-Netboot
 set theme_name Carbon
 #GLITCH-BEGIN (removed from the public build by build-multi-iso.sh GLITCH=0)
 isset ${mb_glitch_url} || set mb_glitch_url http://glitchlinux.wtf/ipxe/custom.ipxe
@@ -26,10 +26,10 @@ isset ${mb_glitch_https} || set mb_glitch_https https://glitchlinux.wtf/ipxe/cus
 isset ${mb_glitch_lan} || set mb_glitch_lan http://192.168.0.198/ipxe/lan.ipxe
 #GLITCH-END
 isset ${mb_main_def} || set mb_main_def mb_linux
-isset ${mb_def_linux} || set mb_def_linux debian
-isset ${mb_def_live} || set mb_def_live live-ubuntu
-isset ${mb_def_bsd} || set mb_def_bsd openbsd
-isset ${mb_def_utils} || set mb_def_utils systemrescue
+isset ${mb_def_linux} || set mb_def_linux almalinux
+isset ${mb_def_live} || set mb_def_live live-backbox
+isset ${mb_def_bsd} || set mb_def_bsd freebsd
+isset ${mb_def_utils} || set mb_def_utils 4mlinux
 
 ########## graphics: ipxe.png background (falls back to text) ##########
 :mb_gfx
@@ -73,26 +73,29 @@ isset ${mb_ntp} || ntp 0.pool.ntp.org && set mb_ntp 1 ||
 ########## main menu ##########
 :mb_main
 menu ${mb_title} - ${arch} ${platform} - ${ip}
+
 #GLITCH-BEGIN
-item --gap gLiTcH
-item --key g mb_glitch ${space} gLiTcH iPXE Multiboot (glitchlinux.wtf)  >
-item mb_glitch_lan ${space} gLiTcH iPXE Multiboot (LAN 192.168.0.198)  >
+item --gap                      Glitch iPXE Multiboot
+item --key g mb_glitch ${space} Glitch iPXE Multiboot glitchlinux.wtf [WAN]
+item mb_glitch_lan ${space} Glitch iPXE Multiboot 192.168.0.198 [LAN]
 #GLITCH-END
-item --gap Operating systems
-item --key l mb_linux ${space} Linux network installers  >
-item --key v mb_live ${space} Live boot distributions  >
-item --key b mb_bsd ${space} BSD and Unix  >
-item --key w mb_windows ${space} Windows installer (WinPE)
-item --key u mb_utils ${space} Utilities and rescue tools  >
-item --gap Tools
+item --gap
+item --gap                     Operating Systems
+item --key l mb_linux ${space} Linux Network Installers
+item --key v mb_live ${space} Live boot distributions
+item --key w mb_windows ${space} Windows Installer WinPE
+item --key u mb_utils ${space} Utilities and Tools
+item --gap
+item --gap                     Tools & Utilities
+item --key c mb_chain ${space} Chain a custom iPXE URL
 item --key n mb_netinfo ${space} Network information
-item --key c mb_chain ${space} Chain a custom iPXE URL...
-item --key s mb_shell ${space} iPXE shell
-item --key r mb_reboot ${space} Reboot
+item --key b mb_bsd ${space} BSD and Unix
+item --key s mb_shell ${space} iPXE Shell
 item --key p mb_poweroff ${space} Power off
-item --key x mb_exit ${space} Exit iPXE (continue firmware boot order)
-choose --default ${mb_main_def} mb_sel || goto mb_main
-set mb_main_def ${mb_sel}
+item --key r mb_reboot ${space} Reboot
+item --key x mb_exit ${space} Exit
+choose --default ${mb_glitch} mb_sel || goto mb_main
+set mb_glitch ${mb_sel}
 goto ${mb_sel}
 
 ########## Linux installers ##########
@@ -321,12 +324,12 @@ echo Type "exit" to return to the menu.
 shell
 goto mb_main
 
-:mb_reboot
-reboot
-goto mb_main
-
 :mb_poweroff
 poweroff
+goto mb_main
+
+:mb_reboot
+reboot
 goto mb_main
 
 :mb_exit
