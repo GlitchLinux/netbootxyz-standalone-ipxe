@@ -15,9 +15,9 @@ isset ${install_device} || set install_device unset
 isset ${ignition_url} || set ignition_url skip
 menu ${os} - ${os_arch}
 item --gap ${os}:
-item 45.20261030.3.1 ${space} ${os} stable
-item 45.20261118.2.1 ${space} ${os} testing
-item 45.20261118.1.1 ${space} ${os} next
+item 45.20261118.3.1 ${space} ${os} stable
+item 45.20261201.2.1 ${space} ${os} testing
+item 45.20261201.1.1 ${space} ${os} next
 item install_dev ${space} Set install device (e.g. /dev/sda): ${install_device}
 item ignition_config ${space} Set ignition config url: ${ignition_url}
 choose --default ${core_version} core_version || goto coreos_exit
@@ -28,9 +28,9 @@ goto core_boot ||
 goto coreos_exit
 
 :core_boot
-iseq ${core_version} 45.20261030.3.1 && set coreos_channel stable ||
-iseq ${core_version} 45.20261118.2.1 && set coreos_channel testing ||
-iseq ${core_version} 45.20261118.1.1 && set coreos_channel next ||
+iseq ${core_version} 45.20261118.3.1 && set coreos_channel stable ||
+iseq ${core_version} 45.20261201.2.1 && set coreos_channel testing ||
+iseq ${core_version} 45.20261201.1.1 && set coreos_channel next ||
 set base_url ${coreos_mirror}/${coreos_base_dir}/${coreos_channel}/builds
 set build_version ${core_version}
 imgfree

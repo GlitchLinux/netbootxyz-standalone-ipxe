@@ -1,6 +1,6 @@
 #!ipxe
 # rockylinux.ipxe - standalone netboot.xyz "rockylinux" menu
-# Source : https://boot.netboot.xyz/rockylinux.ipxe (scraped 2026-11-27)
+# Source : https://boot.netboot.xyz/rockylinux.ipxe (scraped 2026-12-13)
 # Built  : make-standalone.py - bootstrap + boot.cfg globals inlined,
 #          exits redirected to a local exit menu.
 # Embed  : make bin/ipxe.iso EMBED=/path/rockylinux.ipxe

@@ -1,7 +1,7 @@
 # netbootxyz-standalone-ipxe
 
 Snapshot of the rendered netboot.xyz iPXE menus, scraped from
-https://boot.netboot.xyz/ on 2026-11-27 for study, plus standalone
+https://boot.netboot.xyz/ (last refresh 2026-12-13) for study, plus standalone
 per-distro versions that can be embedded into their own iPXE ISO.
 
 > **Unofficial build** - not affiliated with or endorsed by netboot.xyz.
@@ -22,6 +22,7 @@ Bundled iPXE, SYSLINUX and rEFInd binaries keep their own licenses (see `NOTICE`
 | `krn/`        | BIOS iPXE (`/boot/ipxe.krn`, Linux bzImage format) extracted from each ISO: `<Distro>-ipxe.krn` + `SHA256SUMS` - boot from GRUB (`linux16`), syslinux (`KERNEL`) or memdisk-free loaders |
 | `multiboot/`  | `iPXE-MultiBoot.iso.xz` (BIOS) and `iPXE-MultiBoot-Hybrid.iso.xz` (BIOS+UEFI): GRUB/rEFInd multiboot ISOs with every distro, `SHA256SUMS` (unpack with `xz -dk`) |
 | `refind/`     | `ipxe-efi.img.xz` - rEFInd FAT32 ESP image with all `<Distro>-ipxe.efi` + menu entries, `refind.conf` (CR line endings, as in the image), `SHA256SUMS` |
+| `multi-iso/`  | One iPXE binary with **every** standalone menu embedded + browse menu (`boot.ipxe`, Carbon theme, `ipxe.png` splash): `iPXE-MultiBoot-MM-DD.iso`, `build-multi-iso.sh`, `build-release.sh` |
 | `tools/`      | analyze, make-standalone, validate, qemu-test, expand-ipxe-efi |
 
 The rEFInd image is 107 MiB uncompressed (over GitHub's 100 MiB file limit), so it is stored xz-compressed:
@@ -53,6 +54,26 @@ The rEFInd image is 107 MiB uncompressed (over GitHub's 100 MiB file limit), so 
   `netinfo`, `lspci`, `pciids`, ...
 
 `index.html` is the netboot.xyz front page at the time of scraping.
+
+## multi-iso/ - every menu in one iPXE binary
+
+`iPXE-MultiBoot-MM-DD.iso` (hybrid BIOS+UEFI) boots a single iPXE image with all
+`standalone/*.ipxe` menus embedded. Browse a category (Linux installers, Live,
+BSD/Unix, Windows, Utilities), pick an OS and its menu runs from memory;
+"<< Back to main menu" / Esc returns. Carbon theme with transparent background
+over the `ipxe.png` splash (framebuffer console, BIOS + UEFI).
+
+- Embedded images are flagged `IMAGE_HIDDEN` (patch to iPXE `image/embedded.c`,
+  applied by the build) so they are never packed into the initrd of a booted kernel.
+- A menu freed by `imgfree` (failed boot attempt) is re-fetched from this repo.
+
+```
+cd multi-iso
+./build-multi-iso.sh                     # -> out/Multi-ipxe.{iso,krn,efi}
+GLITCH=0 NAME=iPXE-MultiBoot ./build-multi-iso.sh /tmp/out
+SERIAL=1 ./build-multi-iso.sh            # + serial console (qemu tests)
+./build-release.sh                       # fresh clone, scrape, build + publish both ISOs
+```
 
 ## standalone/ - one distro per ISO
 
@@ -90,6 +111,7 @@ md5sum etc. that upstream iPXE disables for BIOS builds), builds
 ### Regenerate
 
 ```
+python3 tools/scrape.py ipxe                       # refresh snapshot from boot.netboot.xyz
 python3 tools/make-standalone.py ipxe standalone
 python3 tools/validate.py standalone
 python3 tools/qemu-test.py <iso> <log> 300 -- 'regex=>keys' ...

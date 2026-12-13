@@ -1,6 +1,6 @@
 #!ipxe
 # 4mlinux.ipxe - standalone netboot.xyz "4mlinux" menu
-# Source : https://boot.netboot.xyz/4mlinux.ipxe (scraped 2026-11-27)
+# Source : https://boot.netboot.xyz/4mlinux.ipxe (scraped 2026-12-13)
 # Built  : make-standalone.py - bootstrap + boot.cfg globals inlined,
 #          exits redirected to a local exit menu.
 # Embed  : make bin/ipxe.iso EMBED=/path/4mlinux.ipxe
@@ -72,7 +72,7 @@ choose version || goto exit
 goto ${version}
 
 :current-full
-set url ${live_endpoint}/asset-mirror/releases/download/52.0-858598a9/
+set url ${live_endpoint}/asset-mirror/releases/download/53.0-858598a9/
 goto boot
 
 :current-AntivirusLiveCD

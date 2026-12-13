@@ -16,7 +16,7 @@ iseq ${os_arch} i386 && set os_arch x86 ||
 iseq ${os_arch} arm64 && set os_arch aarch64 ||
 menu ${os} - ${os_arch}
 item --gap Releases
-item v3.24 ${space} ${os} 3.24
+item v3.25 ${space} ${os} 3.25
 item edge ${space} ${os} Edge (development)
 choose alpine_version || goto alpine_exit
 goto boot

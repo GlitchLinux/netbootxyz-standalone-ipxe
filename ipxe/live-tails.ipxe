@@ -12,13 +12,13 @@ set os_arch ${arch}
 iseq ${os_arch} x86_64 && set os_arch amd64 ||
 menu ${os}
 item --gap ${os} Versions
-item tails_7.17.1 ${space} ${os} 7.17.1
+item tails_7.18 ${space} ${os} 7.18
 choose tails_version || goto tails_exit
 goto ${tails_version}
 
-:tails_7.17.1
-set kernel_url ${live_endpoint}/asset-mirror/releases/download/7.17.1-9a1a16cf/
-set iso_version 7.17.1
+:tails_7.18
+set kernel_url ${live_endpoint}/asset-mirror/releases/download/7.18-9a1a16cf/
+set iso_version 7.18
 goto boot
 
 :boot

@@ -18,10 +18,10 @@ goto smartos_menu
 set os SmartOS
 menu ${os}
 item --gap Platform Images:
+item 20261207T202507Z ${space} ${os} 20261207T202507Z
+item 20261204T212217Z ${space} ${os} 20261204T212217Z
 item 20261121T172607Z ${space} ${os} 20261121T172607Z
 item 20261023T001807Z ${space} ${os} 20261023T001807Z
-item 20261009T131447Z ${space} ${os} 20261009T131447Z
-item 20260903T001557Z ${space} ${os} 20260903T001557Z
 item --gap Options:
 item toggle_pool ${space} Rescue mode: ${noimport}
 item toggle_kmdb_e ${space} Load Kernel Debugger: ${kmdb_e}

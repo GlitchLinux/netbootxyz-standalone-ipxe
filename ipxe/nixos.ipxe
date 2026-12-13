@@ -10,6 +10,7 @@ iseq ${os_arch} arm64 && set os_arch aarch64 ||
 menu ${os} - ${os_arch}
 item --gap Official Releases
 item nixos-unstable ${space} ${os} nixos-unstable
+item nixos-26.11 ${space} ${os} nixos-26.11
 item nixos-26.05 ${space} ${os} nixos-26.05
 item nixos-25.11 ${space} ${os} nixos-25.11
 item nixos-25.05 ${space} ${os} nixos-25.05

@@ -1,6 +1,6 @@
 #!ipxe
 # proxmox.ipxe - standalone netboot.xyz "proxmox" menu
-# Source : https://boot.netboot.xyz/proxmox.ipxe (scraped 2026-11-27)
+# Source : https://boot.netboot.xyz/proxmox.ipxe (scraped 2026-12-13)
 # Built  : make-standalone.py - bootstrap + boot.cfg globals inlined,
 #          exits redirected to a local exit menu.
 # Embed  : make bin/ipxe.iso EMBED=/path/proxmox.ipxe
@@ -77,21 +77,21 @@ iseq ${os_arch} amd64 && item pbs-normal ${space} ${os} Backup Server 4.2-1 ||
 iseq ${os_arch} amd64 && item pbs-text ${space} ${os} Backup Server 4.2-1 (Text) ||
 iseq ${os_arch} amd64 && item pbs-debug ${space} ${os} Backup Server 4.2-1 (Debug) ||
 iseq ${os_arch} amd64 && item --gap ${os} Datacenter Manager ||
-iseq ${os_arch} amd64 && item pdm-normal ${space} ${os} Datacenter Manager 1.1-1 ||
-iseq ${os_arch} amd64 && item pdm-text ${space} ${os} Datacenter Manager 1.1-1 (Text) ||
-iseq ${os_arch} amd64 && item pdm-debug ${space} ${os} Datacenter Manager 1.1-1 (Debug) ||
+iseq ${os_arch} amd64 && item pdm-normal ${space} ${os} Datacenter Manager 1.2-1 ||
+iseq ${os_arch} amd64 && item pdm-text ${space} ${os} Datacenter Manager 1.2-1 (Text) ||
+iseq ${os_arch} amd64 && item pdm-debug ${space} ${os} Datacenter Manager 1.2-1 (Debug) ||
 iseq ${os_arch} amd64 && item --gap ${os} Mail Gateway ||
 iseq ${os_arch} amd64 && item pmg-normal ${space} ${os} Mail Gateway 9.1-1 ||
 iseq ${os_arch} amd64 && item pmg-text ${space} ${os} Mail Gateway 9.1-1 (Text) ||
 iseq ${os_arch} amd64 && item pmg-debug ${space} ${os} Mail Gateway 9.1-1 (Debug) ||
 iseq ${os_arch} amd64 && item --gap ${os} VE ||
-iseq ${os_arch} amd64 && item pve-normal ${space} ${os} VE 9.2-1 ||
-iseq ${os_arch} amd64 && item pve-text ${space} ${os} VE 9.2-1 (Text) ||
-iseq ${os_arch} amd64 && item pve-debug ${space} ${os} VE 9.2-1 (Debug) ||
+iseq ${os_arch} amd64 && item pve-normal ${space} ${os} VE 9.3-1 ||
+iseq ${os_arch} amd64 && item pve-text ${space} ${os} VE 9.3-1 (Text) ||
+iseq ${os_arch} amd64 && item pve-debug ${space} ${os} VE 9.3-1 (Debug) ||
 iseq ${os_arch} arm64 && item --gap ${os} VE ||
-iseq ${os_arch} arm64 && item pve-normal ${space} ${os} VE 9.2-1 ||
-iseq ${os_arch} arm64 && item pve-text ${space} ${os} VE 9.2-1 (Text) ||
-iseq ${os_arch} arm64 && item pve-debug ${space} ${os} VE 9.2-1 (Debug) ||
+iseq ${os_arch} arm64 && item pve-normal ${space} ${os} VE 9.3-1 ||
+iseq ${os_arch} arm64 && item pve-text ${space} ${os} VE 9.3-1 (Text) ||
+iseq ${os_arch} arm64 && item pve-debug ${space} ${os} VE 9.3-1 (Debug) ||
 choose proxmox_choice || goto proxmox_exit
 goto ${proxmox_choice}
 
@@ -154,15 +154,15 @@ iseq ${os_arch} amd64 && set proxmox_version 9.1-1 ||
 goto boot-proxmox
 
 :boot-pdm
-iseq ${os_arch} amd64 && set kernel_url ${live_endpoint}/asset-mirror/releases/download/1.1-1-c313fdaf/ ||
-iseq ${os_arch} amd64 && set proxmox_version 1.1-1 ||
+iseq ${os_arch} amd64 && set kernel_url ${live_endpoint}/asset-mirror/releases/download/1.2-1-c313fdaf/ ||
+iseq ${os_arch} amd64 && set proxmox_version 1.2-1 ||
 goto boot-proxmox
 
 :boot-pve
-iseq ${os_arch} amd64 && set kernel_url ${live_endpoint}/asset-mirror/releases/download/9.2-1-4bbcc809/ ||
-iseq ${os_arch} amd64 && set proxmox_version 9.2-1 ||
-iseq ${os_arch} arm64 && set kernel_url ${live_endpoint}/asset-mirror/releases/download/9.2-1-ab708b5c/ ||
-iseq ${os_arch} arm64 && set proxmox_version 9.2-1 ||
+iseq ${os_arch} amd64 && set kernel_url ${live_endpoint}/asset-mirror/releases/download/9.3-1-4bbcc809/ ||
+iseq ${os_arch} amd64 && set proxmox_version 9.3-1 ||
+iseq ${os_arch} arm64 && set kernel_url ${live_endpoint}/asset-mirror/releases/download/9.3-1-ab708b5c/ ||
+iseq ${os_arch} arm64 && set proxmox_version 9.3-1 ||
 goto boot-proxmox
 
 :boot-proxmox

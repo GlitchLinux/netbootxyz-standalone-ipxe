@@ -1,6 +1,6 @@
 #!ipxe
 # live-debian.ipxe - standalone netboot.xyz "live-debian" menu
-# Source : https://boot.netboot.xyz/live-debian.ipxe (scraped 2026-11-27)
+# Source : https://boot.netboot.xyz/live-debian.ipxe (scraped 2026-12-13)
 # Built  : make-standalone.py - bootstrap + boot.cfg globals inlined,
 #          exits redirected to a local exit menu.
 # Embed  : make bin/ipxe.iso EMBED=/path/live-debian.ipxe
@@ -71,14 +71,14 @@ item --gap ${os} Flavors
 goto ${live_version}
 
 :trixie
-item debian-13-cinnamon-squash ${space} Debian 13.7.0 Cinnamon
-item debian-13-default-squash ${space} Debian 13.7.0 Core
-item debian-13-gnome-squash ${space} Debian 13.7.0 Gnome
-item debian-13-kde-squash ${space} Debian 13.7.0 Kde
-item debian-13-lxde-squash ${space} Debian 13.7.0 Lxde
-item debian-13-lxqt-squash ${space} Debian 13.7.0 Lxqt
-item debian-13-mate-squash ${space} Debian 13.7.0 Mate
-item debian-13-xfce-squash ${space} Debian 13.7.0 Xfce
+item debian-13-cinnamon-squash ${space} Debian 13.8.0 Cinnamon
+item debian-13-default-squash ${space} Debian 13.8.0 Core
+item debian-13-gnome-squash ${space} Debian 13.8.0 Gnome
+item debian-13-kde-squash ${space} Debian 13.8.0 Kde
+item debian-13-lxde-squash ${space} Debian 13.8.0 Lxde
+item debian-13-lxqt-squash ${space} Debian 13.8.0 Lxqt
+item debian-13-mate-squash ${space} Debian 13.8.0 Mate
+item debian-13-xfce-squash ${space} Debian 13.8.0 Xfce
 goto flavor_select
 
 :flavor_select
@@ -87,35 +87,35 @@ echo ${cls}
 goto ${flavor} ||
 
 :debian-13-cinnamon-squash
-set squash_url ${live_endpoint}/debian-squash/releases/download/13.7.0-b92f504b/filesystem.squashfs
+set squash_url ${live_endpoint}/debian-squash/releases/download/13.8.0-b92f504b/filesystem.squashfs
 set kernel_url ${live_endpoint}/debian-core-13/releases/download/13.7.0-f21f0a6b/
 goto boot
 :debian-13-default-squash
-set squash_url ${live_endpoint}/debian-squash/releases/download/13.7.0-96693faa/filesystem.squashfs
+set squash_url ${live_endpoint}/debian-squash/releases/download/13.8.0-96693faa/filesystem.squashfs
 set kernel_url ${live_endpoint}/debian-core-13/releases/download/13.7.0-f21f0a6b/
 goto boot
 :debian-13-gnome-squash
-set squash_url ${live_endpoint}/debian-squash/releases/download/13.7.0-fb71121c/filesystem.squashfs
+set squash_url ${live_endpoint}/debian-squash/releases/download/13.8.0-fb71121c/filesystem.squashfs
 set kernel_url ${live_endpoint}/debian-core-13/releases/download/13.7.0-f21f0a6b/
 goto boot
 :debian-13-kde-squash
-set squash_url ${live_endpoint}/debian-squash/releases/download/13.7.0-e4e00843/filesystem.squashfs
+set squash_url ${live_endpoint}/debian-squash/releases/download/13.8.0-e4e00843/filesystem.squashfs
 set kernel_url ${live_endpoint}/debian-core-13/releases/download/13.7.0-f21f0a6b/
 goto boot
 :debian-13-lxde-squash
-set squash_url ${live_endpoint}/debian-squash/releases/download/13.7.0-f94e83c4/filesystem.squashfs
+set squash_url ${live_endpoint}/debian-squash/releases/download/13.8.0-f94e83c4/filesystem.squashfs
 set kernel_url ${live_endpoint}/debian-core-13/releases/download/13.7.0-f21f0a6b/
 goto boot
 :debian-13-lxqt-squash
-set squash_url ${live_endpoint}/debian-squash/releases/download/13.7.0-7b24d038/filesystem.squashfs
+set squash_url ${live_endpoint}/debian-squash/releases/download/13.8.0-7b24d038/filesystem.squashfs
 set kernel_url ${live_endpoint}/debian-core-13/releases/download/13.7.0-f21f0a6b/
 goto boot
 :debian-13-mate-squash
-set squash_url ${live_endpoint}/debian-squash/releases/download/13.7.0-ca54f57a/filesystem.squashfs
+set squash_url ${live_endpoint}/debian-squash/releases/download/13.8.0-ca54f57a/filesystem.squashfs
 set kernel_url ${live_endpoint}/debian-core-13/releases/download/13.7.0-f21f0a6b/
 goto boot
 :debian-13-xfce-squash
-set squash_url ${live_endpoint}/debian-squash/releases/download/13.7.0-3761931e/filesystem.squashfs
+set squash_url ${live_endpoint}/debian-squash/releases/download/13.8.0-3761931e/filesystem.squashfs
 set kernel_url ${live_endpoint}/debian-core-13/releases/download/13.7.0-f21f0a6b/
 goto boot
 

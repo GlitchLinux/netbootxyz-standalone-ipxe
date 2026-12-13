@@ -1,6 +1,6 @@
 #!ipxe
 # k3os.ipxe - standalone netboot.xyz "k3os" menu
-# Source : https://boot.netboot.xyz/k3os.ipxe (scraped 2026-11-27)
+# Source : https://boot.netboot.xyz/k3os.ipxe (scraped 2026-12-13)
 # Built  : make-standalone.py - bootstrap + boot.cfg globals inlined,
 #          exits redirected to a local exit menu.
 # Embed  : make bin/ipxe.iso EMBED=/path/k3os.ipxe

@@ -1,6 +1,6 @@
 #!ipxe
 # vyos.ipxe - standalone netboot.xyz "vyos" menu
-# Source : https://boot.netboot.xyz/vyos.ipxe (scraped 2026-11-27)
+# Source : https://boot.netboot.xyz/vyos.ipxe (scraped 2026-12-13)
 # Built  : make-standalone.py - bootstrap + boot.cfg globals inlined,
 #          exits redirected to a local exit menu.
 # Embed  : make bin/ipxe.iso EMBED=/path/vyos.ipxe
@@ -73,7 +73,7 @@ goto vyos_boot
 
 :vyos_boot
 imgfree
-set url ${live_endpoint}/debian-squash/releases/download/2026.11.20-0016-rolling-fea15975/
+set url ${live_endpoint}/debian-squash/releases/download/2026.12.04-0840-rolling-fea15975/
 kernel ${url}vmlinuz boot=live components hostname=vyos username=live nopersistence noautologin union=overlay console=tty0 net.ifnames=0 biosdevname=0 fetch=${url}filesystem.squashfs initrd=initrd.magic ${cmdline}
 initrd ${url}initrd
 

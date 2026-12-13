@@ -10,7 +10,7 @@ item clonezilla ${space} Clonezilla
 item dts ${space} Dasharo Tools Suite
 item gparted ${space} GParted
 item kaspersky ${space} Kaspersky Rescue Disk
-item memtest86plus ${space} Memtest86+ 9.00
+item memtest86plus ${space} Memtest86+ 9.10
 item redorescue ${space} RedoRescue
 item rescatux ${space} Rescatux
 item rescuezilla ${space} Rescuezilla
@@ -88,7 +88,7 @@ goto utils_menu
 
 :memtest86plus
 imgfree
-kernel ${live_endpoint}/asset-mirror/releases/download/9.00-3c42ace6/mt86p_x86_64
+kernel ${live_endpoint}/asset-mirror/releases/download/9.10-3c42ace6/mt86p_x86_64
 boot
 goto utils_menu
 

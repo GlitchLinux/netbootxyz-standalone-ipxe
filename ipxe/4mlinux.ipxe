@@ -14,7 +14,7 @@ choose version || goto exit
 goto ${version}
 
 :current-full
-set url ${live_endpoint}/asset-mirror/releases/download/52.0-858598a9/
+set url ${live_endpoint}/asset-mirror/releases/download/53.0-858598a9/
 goto boot
 
 :current-AntivirusLiveCD

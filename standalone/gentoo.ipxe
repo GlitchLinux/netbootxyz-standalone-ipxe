@@ -1,6 +1,6 @@
 #!ipxe
 # gentoo.ipxe - standalone netboot.xyz "gentoo" menu
-# Source : https://boot.netboot.xyz/gentoo.ipxe (scraped 2026-11-27)
+# Source : https://boot.netboot.xyz/gentoo.ipxe (scraped 2026-12-13)
 # Built  : make-standalone.py - bootstrap + boot.cfg globals inlined,
 #          exits redirected to a local exit menu.
 # Embed  : make bin/ipxe.iso EMBED=/path/gentoo.ipxe
@@ -70,20 +70,20 @@ iseq ${os_arch} i386 && set os_arch x86 ||
 iseq ${os_arch} arm64 && set os_arch arm64 ||
 menu ${os} - Current Arch [ ${os_arch} ]
 item --gap ${os} Versions
-iseq ${os_arch} amd64 && item 20260913T163055Z_amd64 ${space} ${os} 20260913T163055Z - amd64 ||
-iseq ${os_arch} arm64 && item 20261101T233055Z_arm64 ${space} ${os} 20261101T233055Z - arm64 ||
-iseq ${os_arch} x86 && item 20261020T160054Z_x86 ${space} ${os} 20261020T160054Z - x86 ||
+iseq ${os_arch} amd64 && item 20261101T164556Z_amd64 ${space} ${os} 20261101T164556Z - amd64 ||
+iseq ${os_arch} arm64 && item 20261115T234600Z_arm64 ${space} ${os} 20261115T234600Z - arm64 ||
+iseq ${os_arch} x86 && item 20261103T164556Z_x86 ${space} ${os} 20261103T164556Z - x86 ||
 choose gentoo_version || goto gentoo_exit
 goto ${gentoo_version}
 
-:20260913T163055Z_amd64
-set url ${live_endpoint}/asset-mirror/releases/download/20260913T163055Z-245180de/
+:20261101T164556Z_amd64
+set url ${live_endpoint}/asset-mirror/releases/download/20261101T164556Z-245180de/
 goto boot
-:20261101T233055Z_arm64
-set url ${live_endpoint}/asset-mirror/releases/download/20261101T233055Z-e9d13c28/
+:20261115T234600Z_arm64
+set url ${live_endpoint}/asset-mirror/releases/download/20261115T234600Z-e9d13c28/
 goto boot
-:20261020T160054Z_x86
-set url ${live_endpoint}/asset-mirror/releases/download/20261020T160054Z-066bbf20/
+:20261103T164556Z_x86
+set url ${live_endpoint}/asset-mirror/releases/download/20261103T164556Z-066bbf20/
 goto boot
 
 :boot

@@ -1,0 +1,333 @@
+#!ipxe
+# boot.ipxe - gLiTcH iPXE Multi
+# ONE iPXE binary (Multi-ipxe.krn / Multi-ipxe.efi) with every netboot.xyz
+# standalone menu embedded. Browse a category, pick an OS - its menu runs
+# straight from memory. "<< Back to main menu" (or Esc twice) returns here.
+#
+# Embedded as the FIRST image by build-multi-iso.sh, followed by ipxe.png
+# and the patched standalone/<name>.ipxe scripts.
+# If an embedded menu was freed (imgfree in a failed boot attempt) it is
+# re-fetched from ${mb_repo}.
+# Original netboot.xyz code: https://github.com/netbootxyz/netboot.xyz (Apache-2.0)
+
+########## init ##########
+:mb_init
+cpuid --ext 29 && set arch x86_64 || set arch i386
+set space:hex 20:20
+set space ${space:string}
+set cls:hex 1b:5b:4a
+set cls ${cls:string}
+isset ${mb_repo} || set mb_repo https://raw.githubusercontent.com/GlitchLinux/netbootxyz-standalone-ipxe/main/standalone
+set mb_title gLiTcH iPXE Multi
+set theme_name Carbon
+#GLITCH-BEGIN (removed from the public build by build-multi-iso.sh GLITCH=0)
+isset ${mb_glitch_url} || set mb_glitch_url http://glitchlinux.wtf/ipxe/custom.ipxe
+isset ${mb_glitch_https} || set mb_glitch_https https://glitchlinux.wtf/ipxe/custom.ipxe
+isset ${mb_glitch_lan} || set mb_glitch_lan http://192.168.0.198/ipxe/lan.ipxe
+#GLITCH-END
+isset ${mb_main_def} || set mb_main_def mb_linux
+isset ${mb_def_linux} || set mb_def_linux debian
+isset ${mb_def_live} || set mb_def_live live-ubuntu
+isset ${mb_def_bsd} || set mb_def_bsd openbsd
+isset ${mb_def_utils} || set mb_def_utils systemrescue
+
+########## graphics: ipxe.png background (falls back to text) ##########
+:mb_gfx
+set mb_gfx text
+isset ${mb_nogfx} && goto mb_theme ||
+console --x 1024 --y 768 --left 48 --right 48 --top 40 --bottom 40 --picture ipxe.png && set mb_gfx 1024x768 && goto mb_theme ||
+console --left 48 --right 48 --top 40 --bottom 40 --picture ipxe.png && set mb_gfx native && goto mb_theme ||
+
+########## Carbon theme (background 9 = transparent over the picture) ##########
+:mb_theme
+colour --basic 0 0
+colour --basic 1 1
+colour --basic 2 2
+colour --basic 3 3
+colour --basic 0 4
+colour --basic 5 5
+colour --basic 6 6
+colour --basic 7 7
+cpair --foreground 7 --background 9 0
+cpair --foreground 7 --background 9 1
+cpair --foreground 1 --background 9 2
+cpair --foreground 6 --background 9 3
+cpair --foreground 1 --background 9 4
+cpair --foreground 7 --background 1 5
+cpair --foreground 6 --background 9 6
+cpair --foreground 0 --background 1 7
+
+########## network ##########
+:mb_net
+isset ${ip} && goto mb_net_done ||
+echo Configuring network (DHCP)...
+dhcp && goto mb_net_done ||
+echo DHCP failed - press any key to retry, or wait 10s for the iPXE shell.
+prompt --timeout 10000 && goto mb_net ||
+echo Type "exit" in the shell to retry DHCP.
+shell
+goto mb_net
+:mb_net_done
+isset ${mb_ntp} || ntp 0.pool.ntp.org && set mb_ntp 1 ||
+
+########## main menu ##########
+:mb_main
+menu ${mb_title} - ${arch} ${platform} - ${ip}
+#GLITCH-BEGIN
+item --gap gLiTcH
+item --key g mb_glitch ${space} gLiTcH iPXE Multiboot (glitchlinux.wtf)  >
+item mb_glitch_lan ${space} gLiTcH iPXE Multiboot (LAN 192.168.0.198)  >
+#GLITCH-END
+item --gap Operating systems
+item --key l mb_linux ${space} Linux network installers  >
+item --key v mb_live ${space} Live boot distributions  >
+item --key b mb_bsd ${space} BSD and Unix  >
+item --key w mb_windows ${space} Windows installer (WinPE)
+item --key u mb_utils ${space} Utilities and rescue tools  >
+item --gap Tools
+item --key n mb_netinfo ${space} Network information
+item --key c mb_chain ${space} Chain a custom iPXE URL...
+item --key s mb_shell ${space} iPXE shell
+item --key r mb_reboot ${space} Reboot
+item --key p mb_poweroff ${space} Power off
+item --key x mb_exit ${space} Exit iPXE (continue firmware boot order)
+choose --default ${mb_main_def} mb_sel || goto mb_main
+set mb_main_def ${mb_sel}
+goto ${mb_sel}
+
+########## Linux installers ##########
+:mb_linux
+set mb_back mb_linux
+menu ${mb_title} - Linux network installers
+item --gap Linux distros
+item almalinux ${space} AlmaLinux
+item alpinelinux ${space} Alpine Linux
+item archlinux ${space} Arch Linux
+item blackarch ${space} BlackArch
+item centos ${space} CentOS Stream
+item scos ${space} CentOS Stream CoreOS
+item debian ${space} Debian
+item devuan ${space} Devuan
+item fedora ${space} Fedora
+item coreos ${space} Fedora CoreOS
+item flatcar ${space} Flatcar Container Linux
+item gentoo ${space} Gentoo
+item harvester ${space} Harvester
+item ipfire ${space} IPFire
+item k3os ${space} k3OS
+item kairos ${space} Kairos
+item kali ${space} Kali Linux
+item mageia ${space} Mageia
+item nixos ${space} NixOS
+item openEuler ${space} openEuler
+item opensuse ${space} openSUSE
+item oracle ${space} Oracle Linux
+item proxmox ${space} Proxmox
+item rhel ${space} Red Hat Enterprise Linux
+item rhcos ${space} Red Hat Enterprise Linux CoreOS
+item rockylinux ${space} Rocky Linux
+item slackware ${space} Slackware
+item talos ${space} Talos
+item tinycore ${space} Tiny Core Linux
+item ubuntu ${space} Ubuntu
+item vmware ${space} VMware ESXi
+item photon ${space} VMware Photon
+item vyos ${space} VyOS
+item zeninstall ${space} Zen Installer Arch
+item --gap
+item mb_main ${space} << Back to main menu
+choose --default ${mb_def_linux} mb_os || goto mb_main
+iseq ${mb_os} mb_main && goto mb_main ||
+set mb_def_linux ${mb_os}
+goto mb_run
+
+########## Live distributions ##########
+:mb_live
+set mb_back mb_live
+menu ${mb_title} - Live boot distributions
+item --gap Live distros
+item live-backbox ${space} BackBox
+item live-bluestar ${space} Bluestar Linux
+item live-bodhi ${space} Bodhi
+item live-cachyos ${space} CachyOS
+item live-debian ${space} Debian
+item live-devuan ${space} Devuan
+item live-elementary ${space} elementary OS
+item live-endeavouros ${space} EndeavourOS
+item live-fatdog ${space} Fatdog64
+item live-fedora ${space} Fedora
+item live-feren ${space} Feren OS
+item live-garuda ${space} Garuda Linux
+item live-grml ${space} Grml
+item live-hrmpf ${space} hrmpf
+item live-k3os ${space} K3OS
+item live-kali ${space} Kali
+item live-kodachi ${space} Kodachi
+item live-neon ${space} KDE Neon
+item live-lite ${space} Linux Lite
+item live-lxle ${space} LXLE
+item live-manjaro ${space} Manjaro
+item live-mint ${space} Mint
+item live-nitrux ${space} Nitrux
+item live-omarchy ${space} Omarchy
+item live-parrot ${space} Parrot OS
+item live-peppermint ${space} Peppermint
+item live-popos ${space} Pop OS
+item live-q4os ${space} Q4OS
+item live-raizo ${space} Live Raizo
+item live-regolith ${space} Regolith
+item live-septor ${space} Septor
+item live-sparky ${space} SparkyLinux
+item live-tails ${space} Tails
+item tinycore ${space} Tiny Core Linux
+item live-ubuntu ${space} Ubuntu
+item ubuntu-spins ${space} Ubuntu Spins
+item live-vanillaos ${space} Vanilla OS
+item live-voyager ${space} Voyager
+item live-zorin ${space} Zorin OS
+item --gap
+item mb_main ${space} << Back to main menu
+choose --default ${mb_def_live} mb_os || goto mb_main
+iseq ${mb_os} mb_main && goto mb_main ||
+set mb_def_live ${mb_os}
+goto mb_run
+
+########## BSD / Unix ##########
+:mb_bsd
+set mb_back mb_bsd
+menu ${mb_title} - BSD and Unix
+item --gap BSD
+iseq ${platform} efi || item freebsd ${space} FreeBSD
+item openbsd ${space} OpenBSD
+item --gap Unix
+item smartos ${space} SmartOS
+item --gap
+item mb_main ${space} << Back to main menu
+choose --default ${mb_def_bsd} mb_os || goto mb_main
+iseq ${mb_os} mb_main && goto mb_main ||
+set mb_def_bsd ${mb_os}
+goto mb_run
+
+########## Windows ##########
+:mb_windows
+set mb_back mb_main
+set mb_os windows
+goto mb_run
+
+########## Utilities ##########
+:mb_utils
+set mb_back mb_utils
+menu ${mb_title} - Utilities and rescue tools
+item --gap Utilities
+item 4mlinux ${space} 4MLinux
+item clonezilla ${space} Clonezilla
+iseq ${platform} pcbios && item freedos ${space} FreeDOS ||
+iseq ${platform} pcbios && item dban ${space} DBAN ||
+item gparted ${space} GParted
+item kaspersky ${space} Kaspersky Rescue Disk
+item rescuezilla ${space} Rescuezilla
+item shredos ${space} ShredOS
+item systemrescue ${space} System Rescue CD
+item --gap
+item mb_main ${space} << Back to main menu
+choose --default ${mb_def_utils} mb_os || goto mb_main
+iseq ${mb_os} mb_main && goto mb_main ||
+set mb_def_utils ${mb_os}
+goto mb_run
+
+########## run an embedded menu ##########
+:mb_run
+echo ${cls}
+clear mb_started
+imgexec ${mb_os}.ipxe && goto ${mb_back} ||
+set mb_err ${errno}
+isset ${mb_started} && goto mb_aborted ||
+echo ${mb_os}.ipxe is no longer in memory (freed by an earlier boot attempt).
+echo Fetching ${mb_repo}/${mb_os}.ipxe
+imgfetch ${mb_repo}/${mb_os}.ipxe || goto mb_fail
+imgexec --autofree ${mb_os}.ipxe ||
+goto ${mb_back}
+
+:mb_aborted
+echo
+echo The ${mb_os} menu stopped with an error (${mb_err}).
+prompt Press any key to return...
+goto ${mb_back}
+
+:mb_fail
+echo Could not load ${mb_os}.ipxe (${errno}).
+prompt Press any key to return...
+goto ${mb_back}
+
+#GLITCH-BEGIN
+########## gLiTcH iPXE multiboot menu (glitchlinux.wtf/ipxe) ##########
+# custom.ipxe skips its own theme when ${mb_title} is set, so the Multi
+# theme + background stay; its "<< Back to gLiTcH iPXE Multi" item exits here.
+:mb_glitch
+echo ${cls}
+echo Loading ${mb_glitch_url}
+imgfetch --name glitch.ipxe ${mb_glitch_url} && goto mb_glitch_run ||
+echo HTTP failed - trying ${mb_glitch_https}
+imgfetch --name glitch.ipxe ${mb_glitch_https} && goto mb_glitch_run ||
+goto mb_glitch_fail
+
+:mb_glitch_lan
+echo ${cls}
+echo Loading ${mb_glitch_lan}
+imgfetch --name glitch.ipxe ${mb_glitch_lan} && goto mb_glitch_run ||
+goto mb_glitch_fail
+
+:mb_glitch_run
+set theme_name Carbon
+imgexec --autofree glitch.ipxe ||
+goto mb_theme
+
+:mb_glitch_fail
+echo Could not load the gLiTcH menu (${errno}).
+prompt Press any key to return...
+goto mb_main
+#GLITCH-END
+
+########## tools ##########
+:mb_netinfo
+echo ${cls}
+echo ${mb_title} - network information
+echo
+echo Platform : ${platform} / ${arch}  console: ${mb_gfx}
+echo System   : ${manufacturer} ${product}
+echo MAC      : ${net0/mac}
+echo IP       : ${ip} / ${netmask}
+echo Gateway  : ${gateway}
+echo DNS      : ${dns}
+echo Next-srv : ${next-server}   File: ${filename}
+echo
+ifstat ||
+route ||
+echo
+prompt Press any key to return...
+goto mb_main
+
+:mb_chain
+clear mb_url
+echo -n iPXE script/image URL: ${} && read mb_url ||
+isset ${mb_url} || goto mb_main
+chain --autofree ${mb_url} ||
+echo Chain failed (${errno}).
+prompt Press any key to return...
+goto mb_main
+
+:mb_shell
+echo Type "exit" to return to the menu.
+shell
+goto mb_main
+
+:mb_reboot
+reboot
+goto mb_main
+
+:mb_poweroff
+poweroff
+goto mb_main
+
+:mb_exit
+exit 1

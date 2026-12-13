@@ -15,7 +15,7 @@ goto vyos_boot
 
 :vyos_boot
 imgfree
-set url ${live_endpoint}/debian-squash/releases/download/2026.11.20-0016-rolling-fea15975/
+set url ${live_endpoint}/debian-squash/releases/download/2026.12.04-0840-rolling-fea15975/
 kernel ${url}vmlinuz boot=live components hostname=vyos username=live nopersistence noautologin union=overlay console=tty0 net.ifnames=0 biosdevname=0 fetch=${url}filesystem.squashfs initrd=initrd.magic ${cmdline}
 initrd ${url}initrd
 

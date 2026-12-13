@@ -5,7 +5,7 @@ menu Utilities
 item --gap Utilities:
 item clonezilla ${space} Clonezilla
 item memtest86legacy ${space} Memtest86+ 5.01.0
-item memtest86plus ${space} Memtest86+ 9.00
+item memtest86plus ${space} Memtest86+ 9.10
 item shredos ${space} ShredOS
 item systemrescue ${space} System Rescue CD
 item --gap netboot.xyz tools:
@@ -49,7 +49,7 @@ goto utils_menu
 
 :memtest86plus
 imgfree
-kernel ${live_endpoint}/asset-mirror/releases/download/9.00-3c42ace6/mt86p_i586
+kernel ${live_endpoint}/asset-mirror/releases/download/9.10-3c42ace6/mt86p_i586
 boot
 goto utils_menu
 

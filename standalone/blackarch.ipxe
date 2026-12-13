@@ -1,6 +1,6 @@
 #!ipxe
 # blackarch.ipxe - standalone netboot.xyz "blackarch" menu
-# Source : https://boot.netboot.xyz/blackarch.ipxe (scraped 2026-11-27)
+# Source : https://boot.netboot.xyz/blackarch.ipxe (scraped 2026-12-13)
 # Built  : make-standalone.py - bootstrap + boot.cfg globals inlined,
 #          exits redirected to a local exit menu.
 # Embed  : make bin/ipxe.iso EMBED=/path/blackarch.ipxe
